@@ -1,0 +1,10 @@
+/.local/
+/build/
+/dist/
+*.jks
+*.keystore
+*.class
+*.pyc
+.idea/
+.gradle/
+local.properties
