@@ -37,7 +37,8 @@ public final class DriveTest {
         d.motor(10,1,1,0,3,3,0,0,3,0,0,"ok");assert d.canPrepare(11);assert Drive.STOP.equals(d.beginRecovery(12));
         d.stopConfirmed();d.motor(13,1,1,0,3,3,0,0,3,0,0,"ok");
         assert d.recoveryCommand(13)==null && !d.pending && !d.recovering;
-        d.motor(20,1,1,0,63,63,0,0,63,1,2,"ok");assert !d.canPrepare(21);
+        // Only the two-channel (3) and full six-channel (63) boards are accepted. A partial mask is not.
+        d.motor(20,1,1,0,15,15,0,0,15,1,2,"ok");assert !d.dual && !d.six && !d.canPrepare(21);
         assert d.beginRecovery(22)==null;
         frame(d,30,1);assert Drive.STOP.equals(d.beginRecovery(31));d.stopConfirmed();
         frame(d,32,1);assert Drive.CLEAR.equals(d.recoveryCommand(32));assert d.timedOut(1900);

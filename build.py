@@ -29,8 +29,12 @@ def build(d):
     shutil.copytree(src,d/'src')
     shutil.copytree(root/'tests',d/'tests')
     (d/'classes').mkdir()
-    run(javac,'-encoding','UTF-8','-d','tests','src/java/com/robot999/xiaomotest/Drive.java','src/java/com/robot999/xiaomotest/ScopeData.java','tests/DriveTest.java',cwd=d)
-    run(java,'-ea','-cp','tests',main+'.DriveTest',cwd=d)
+    models=['Drive','ArmJog','SpeechPhrases','ScopeData','RailEvidence','HistoryData','BleReport','PairingGate','BleCompat','SampleQuality','LaunchEvidence']
+    suites=[name+'Test' for name in models if name not in ('ScopeData',)]+['TapReleaseTest','BoundedTapTest','HoldRenewalTest','ForwardPowerTest','TimedDriveTest']
+    run(javac,'--release','8','-encoding','UTF-8','-d','tests',
+        *['src/java/com/robot999/xiaomotest/'+s+'.java' for s in models],
+        *['tests/'+s+'.java' for s in suites],cwd=d)
+    for test in suites:run(java,'-ea','-cp','tests',main+'.'+test,cwd=d)
     run(aapt,'compile','--dir','src/res','-o','resources.zip',cwd=d)
     run(aapt,'link','-I',android,'--manifest','src/AndroidManifest.xml','--java','gen','-o','linked.apk','resources.zip',cwd=d)
     sources=[p.relative_to(d) for path in ['src/java','gen'] for p in (d/path).rglob('*.java')]

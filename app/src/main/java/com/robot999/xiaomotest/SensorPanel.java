@@ -20,8 +20,8 @@ final class SensorPanel extends LinearLayout {
     final TextView info, replay, live;
     final Graph graph;
     ScopeData source, displayed;
-    int mode=CURRENT, lastHead=-1;
-    boolean reviewing, connected, fresh;
+    int mode=CURRENT, lastHead=-1, lastSkip;
+    boolean reviewing, connected, fresh, lastUrgent;
     long lastFrame=-1;
     String lastEvent="";
     int dp(float f){return host.dp(f);}
@@ -88,24 +88,37 @@ final class SensorPanel extends LinearLayout {
         if(source!=link.scope){source=link.scope;reviewing=false;lastHead=-1;}
         ScopeData d=reviewing?source.snapshot:source;
         boolean on=link.online(), current=reviewing || (on && d.fresh(t));
+        int skip=!reviewing && current?d.skipHint(t):0;
+        boolean urgent=reviewing || (!d.priorSession && d.alarmAt>=0 && t-d.alarmAt<3000);
         if(lastHead==d.frames && displayed==d && connected==on && current==fresh &&
-           lastFrame==d.alarmAt && lastEvent.equals(d.alarm))return;
+           lastFrame==d.alarmAt && lastEvent.equals(d.alarm) && lastSkip==skip && urgent==lastUrgent)return;
+        lastSkip=skip;lastUrgent=urgent;
         displayed=d;connected=on;fresh=current;lastHead=d.frames;lastFrame=d.alarmAt;lastEvent=d.alarm;
-        live.setText(reviewing?"保护回看":"传感器曲线");
+        int warning=current && !reviewing?d.quality.mask():0;
+        boolean interrupted=on && !fresh && d.count>0;
+        live.setText(reviewing?"保护回看":interrupted?"采样中断":warning!=0?"持续无效":"传感器曲线");
+        live.setTextColor(warning!=0?RED:interrupted?GRAY:INK);
         boolean volts=mode==VOLTAGE;
         for(int k=0;k<2;k++){
             int v=fresh?d.sample(mode,k,0):MISSING;
-            String value=v==MISSING && fresh && d.count>0 && !volts && (d.valid&(1<<k))==0?"无效":number(v,volts);
-            legends[k].setText((k==0?"●  M1 左轮   ":"◆  M2 右轮   ")+value);
+            boolean affected=(warning&(1<<k))!=0;
+            String label=(k==0?"●  M1 左轮   ":"◆  M2 右轮   ")+number(v,volts);
+            if(affected && v==MISSING)label=(k==0?"● M1  ":"◆ M2  ")+d.quality.cause(k);
+            legends[k].setTextColor(affected?RED:colors[k]);
+            legends[k].setText(label);
         }
         replay.setVisibility(source.snapshot==null?GONE:VISIBLE);
         replay.setText(reviewing?"返回实时":"回看");
-        String message=mode==PEAK?"每次上报间隔内的最大电流幅值":volts?"电流传感器输出端采样电压":
+        String message=mode==PEAK?"每次上报间隔内的有效电流峰值":volts?"电流传感器输出端采样电压":
                 mode==RIPPLE?"采样窗口内的电流峰峰值":limits(d);
-        if(!connected && !reviewing)message="连接小车后显示双路数据";
-        else if(!fresh)message=d.count==0?"等待电流采样…":"数据已中断，数值暂停更新";
-        if(!d.alarm.isEmpty())message=(reviewing?"触发时  ":"上次  ")+d.alarm;
-        info.setText(message);info.setTextColor(d.alarm.isEmpty()?GRAY:0xffb32c3e);
+        if(urgent)message=(reviewing?"触发 ":"保护 ")+d.alarmTime+"  "+d.alarm;
+        else if(interrupted)message="采样数据中断，等待车板上报";
+        else if(warning!=0)message=d.quality.summary();
+        else if(skip!=0 && mode==PEAK)message="峰值只统计有效采样窗";
+        else if(!d.alarm.isEmpty())message=(reviewing?"触发 ":"历史 ")+d.alarmTime+"  "+d.alarm;
+        else if(!connected)message="连接小车后显示双路数据";
+        else if(!fresh)message="等待电流采样…";
+        info.setText(message);info.setTextColor(urgent || warning!=0?0xffb32c3e:GRAY);
         graph.setContentDescription(titles[mode]+"，"+legends[0].getText()+"，"+legends[1].getText());
         graph.invalidate();
     }
@@ -168,7 +181,7 @@ final class SensorPanel extends LinearLayout {
             if(!data){
                 p.setTextAlign(Paint.Align.CENTER);p.setTextSize(dp(12));p.setColor(GRAY);
                 String message=!connected&&!reviewing?"尚未连接":d.count==0?"等待采样":
-                    mode==PEAK && !d.peaks?"峰值需要新版 D802 固件":"当前无有效数据";
+                    !fresh?"等待采样恢复":mode==PEAK && !d.peaks?"峰值需要新版 D802 固件":"—";
                 c.drawText(message,(left+right)/2,(top+bottom)/2-dp(6),p);
                 return;
             }
@@ -193,14 +206,14 @@ final class SensorPanel extends LinearLayout {
                     long ts=d.at[d.index(i)];
                     if(v==MISSING){prev=-1;continue;}
                     x=right-(end-ts)*sx;y=bottom-(v-lo)*sy;
-                    if(prev<0 || ts-prev>GAP_MS){path.moveTo(x,y);c.drawPoint(x,y,p);}
+                    if(prev<0 || ts-prev>d.graphGap){path.moveTo(x,y);c.drawPoint(x,y,p);}
                     else path.lineTo(x,y);
                     prev=ts;
                 }
                 c.drawPath(path,p);p.setPathEffect(null);p.setStyle(Paint.Style.FILL);
                 if(prev>=0)c.drawCircle(x,y,dp(k==0?3.2f:2.2f),p);
             }
-            if(d.alarmAt>=0 && d.alarmAt<=end && end-d.alarmAt<WIDTH_MS){
+            if(!d.priorSession && d.alarmAt>=0 && d.alarmAt<=end && end-d.alarmAt<WIDTH_MS){
                 float x=right-(end-d.alarmAt)*sx;p.setColor(RED);p.setStrokeWidth(dp(1.3f));
                 c.drawLine(x,top,x,bottom,p);c.drawCircle(x,top,dp(3),p);
             }
