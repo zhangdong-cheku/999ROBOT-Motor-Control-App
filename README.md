@@ -2,7 +2,7 @@
 
 [![999ROBOT Hub](https://img.shields.io/badge/999ROBOT-Project%20Hub-2563eb.svg)](https://github.com/zhangdong-cheku/999ROBOT)
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B%20(BLE)-0f766e.svg)](#独立构建--standalone-build)
-[![License: GPL v2 + NO CLAUDE](https://img.shields.io/badge/License-GPL%20v2%20%2B%20NO%20CLAUDE-red.svg)](./LICENSE)
+[![License: GPL v3 + NO CLAUDE](https://img.shields.io/badge/License-GPL%20v3%20%2B%20NO%20CLAUDE-red.svg)](./LICENSE)
 [![Commercial License](https://img.shields.io/badge/Commercial-单独开发者授权-d97706.svg)](#开源与商业授权--license--commercial-licensing)
 
 **999ROBOT Motor Control App** (`com.robot999.xiaomotest`) is a standalone, zero-network Android Bluetooth Low Energy (BLE) controller and dual-channel current oscilloscope built for **999ROBOT** ESP32 dual-channel differential-drive motor boards (protocol `1.1.6-ble.7-d802`). It runs completely offline (`INTERNET` permission is strictly excluded at build time) and integrates BLE Nordic UART link management, lease-guarded drive control, emergency stop & fault recovery, and adaptive-rate dual-wheel (`M1` / `M2`) current/peak/voltage/ripple waveform diagnostics on a single screen.
@@ -212,10 +212,10 @@ python -B build.py
 
 ## 开源与商业授权 / License & Commercial Licensing
 
-本项目采用 **开源（`GPL v2 + NO CLAUDE`）+ 商业应用单独开发者授权** 双轨制许可模式，以保护原创者利益（详见 [`LICENSE`](./LICENSE)）：
+本项目采用 **开源（`GPL v3 + NO CLAUDE`）+ 商业应用单独开发者授权** 双轨制许可模式，以保护原创者利益（详见 [`LICENSE`](./LICENSE)）：
 
-- **开源使用（`GPL v2 + NO CLAUDE`）**：面向个人学习、学术科研与非商业开源项目。衍生作品须遵循 **GPL v2** 完整开放源代码，并严格保留 **NO CLAUDE** 排他限制（禁止 Anthropic / Claude 系列模型及关联系统抓取、训练、蒸馏、评测或使用）。
+- **开源使用（`GPL v3 + NO CLAUDE`）**：面向个人学习、学术科研与非商业开源项目。衍生作品须遵循 **GPL v3** 完整开放源代码，并严格保留 **NO CLAUDE** 排他限制（禁止 Anthropic / Claude 系列模型及关联系统抓取、训练、蒸馏、评测或使用）。
 - **商业应用（单独开发者授权模式）**：凡用于商业产品销售、硬件套机预装出货、闭源商业集成、OEM/ODM 交付、商业教具采购或企业商业部署，均须向原创者申请 **单独开发者商业授权**。
 - **商业授权联系微信 / 电话**：`83006660` / `13323587131`
 
-Released under a dual-licensing model: **[GPL v2 + NO CLAUDE](./LICENSE)** for open-source/non-commercial copyleft use, and a **Separate Commercial Developer License** required for commercial applications, hardware bundling, or proprietary distribution (Contact WeChat / Tel: `83006660` / `13323587131`).
+Released under a dual-licensing model: **[GPL v3 + NO CLAUDE](./LICENSE)** for open-source/non-commercial copyleft use, and a **Separate Commercial Developer License** required for commercial applications, hardware bundling, or proprietary distribution (Contact WeChat / Tel: `83006660` / `13323587131`).
